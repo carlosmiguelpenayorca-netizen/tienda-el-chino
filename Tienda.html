@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#10b981">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Mi Tienda">
+    <title>Mi Tienda - Punto de Venta Profesional</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #f3f4f6;
+            padding: 16px;
+            padding-bottom: 80px;
+        }
+        .header {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            padding: 20px;
+            border-radius: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .header h1 { font-size: 1.6rem; margin-bottom: 8px; letter-spacing: -0.5px; }
+        .stats { display: flex; gap: 20px; font-size: 0.85rem; opacity: 0.95; flex-wrap: wrap; }
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            background: white;
+            padding: 6px;
+            border-radius: 60px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+        .tab {
+            flex: 1;
+            padding: 12px 8px;
+            border: none;
+            background: transparent;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #6b7280;
+        }
+        .tab.active {
+            background: #10b981;
+            color: white;
+            box-shadow: 0 2px 6px rgba(16,185,129,0.3);
+        }
+        .panel { display: none; animation: fadeIn 0.25s ease; }
+        .panel.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .search-box {
+            background: white;
+            border-radius: 60px;
+            padding: 10px 18px;
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            align-items: center;
+        }
+        .search-box input {
+            flex: 1;
+            border: none;
+            font-size: 1rem;
+            outline: none;
+            background: transparent;
+        }
+        .scan-btn {
+            background: #10b981;
+            border: none;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .scan-btn:active { background: #059669; transform: scale(0.96); }
+        .product-list, .cart-list, .inventory-list, .sales-list {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .product-item, .cart-item, .inventory-item, .sale-item {
+            padding: 16px;
+            border-bottom: 1px solid #eef2f6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .product-info h3, .cart-info h3 { font-size: 1rem; margin-bottom: 4px; }
+        .product-info p, .cart-info p { font-size: 0.75rem; color: #6c757d; }
+        .product-price { font-weight: 700; color: #10b981; font-size: 1.2rem; }
+        .cart-actions { display: flex; gap: 8px; align-items: center; }
+        .cart-actions button {
+            background: #eef2ff;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .cart-actions button:active { transform: scale(0.94); }
+        .cart-actions .remove { background: #fee2e2; color: #dc2626; }
+        .cart-total {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            margin-top: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .cart-total-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.4rem;
+            font-weight: 800;
+            margin-bottom: 16px;
+        }
+        .checkout-area {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+        .checkout-area input {
+            flex: 2;
+            padding: 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            font-size: 1rem;
+        }
+        .checkout-btn {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 40px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .checkout-btn:active { background: #059669; transform: scale(0.96); }
+        .add-product-form {
+            background: white;
+            padding: 20px;
+            border-radius: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .add-product-form input, .add-product-form select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            font-size: 0.9rem;
+        }
+        .btn-primary {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.2s;
+        }
+        .btn-primary:active { background: #059669; transform: scale(0.98); }
+        .alert {
+            background: #fef9c3;
+            color: #854d0e;
+            padding: 12px;
+            border-radius: 16px;
+            margin-bottom: 12px;
+            font-size: 0.85rem;
+        }
+        .stock-bajo { color: #dc2626; font-weight: 700; }
+        .loading {
+            text-align: center;
+            padding: 30px;
+            color: #6c757d;
+        }
+        .badge {
+            background: #eef2ff;
+            border-radius: 40px;
+            padding: 4px 10px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        button { touch-action: manipulation; }
+        @media (max-width: 500px) {
+            body { padding: 12px; }
+            .tab { font-size: 0.75rem; padding: 10px 4px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>🏪 Mi Tienda Profesional</h1>
+    <div class="stats">
+        <span>💰 Ventas hoy: <strong id="todayTotal">0</strong> CUP</span>
+        <span>📅 Ventas mes: <strong id="monthTotal">0</strong> CUP</span>
+    </div>
+</div>
+
+<div class="tabs">
+    <button class="tab active" data-tab="cashier">💵 CAJA</button>
+    <button class="tab" data-tab="inventory">📦 INVENTARIO</button>
+    <button class="tab" data-tab="sales">📊 VENTAS</button>
+</div>
+
+<!-- CAJA -->
+<div id="cashier" class="panel active">
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="🔍 Buscar por nombre o código..." autocomplete="off">
+        <button class="scan-btn" id="scanBtn">📷 ESCANEAR</button>
+    </div>
+    <div id="productResults" class="product-list"><div class="loading">Cargando productos...</div></div>
+    <h3 style="margin: 24px 0 12px 0;">🛒 Carrito actual</h3>
+    <div id="cartItems" class="cart-list"><div class="alert">🛒 Vacío</div></div>
+    <div class="cart-total">
+        <div class="cart-total-row"><span>TOTAL</span><span id="cartTotal">0.00</span></div>
+        <div class="checkout-area">
+            <input type="number" id="paidAmount" placeholder="Monto recibido (CUP)" step="0.01">
+            <button class="checkout-btn" id="checkoutBtn">✅ COBRAR</button>
+        </div>
+        <div id="changeDisplay" style="margin-top: 12px; font-size: 0.9rem; color: #059669; font-weight: 500;"></div>
+    </div>
+</div>
+
+<!-- INVENTARIO -->
+<div id="inventory" class="panel">
+    <div class="add-product-form">
+        <h3 style="margin-bottom: 12px;">➕ Nuevo producto</h3>
+        <input type="text" id="newName" placeholder="Nombre del producto">
+        <input type="text" id="newBarcode" placeholder="Código de barras (opcional)">
+        <input type="number" id="newPrice" placeholder="Precio en CUP" step="0.01">
+        <input type="number" id="newStock" placeholder="Stock inicial">
+        <input type="text" id="newCategory" placeholder="Categoría (ej: Bebidas)">
+        <button class="btn-primary" id="addProductBtn">➕ Guardar producto</button>
+    </div>
+    <div class="search-box">
+        <input type="text" id="inventorySearch" placeholder="🔍 Buscar producto..." autocomplete="off">
+    </div>
+    <div id="inventoryList" class="inventory-list"><div class="loading">Cargando inventario...</div></div>
+</div>
+
+<!-- VENTAS -->
+<div id="sales" class="panel">
+    <div id="salesList" class="sales-list"><div class="loading">Cargando historial...</div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/quagga/0.12.1/quagga.min.js"></script>
+
+<script>
+    // ================= CONFIGURACIÓN =================
+    const SUPABASE_URL = 'https://ifhgiqimkrvwtlxxvcfq.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlmaGdpcWlta3J2d3RseHh2Y2ZxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE0Nzg4MTEsImV4cCI6MjA5NzA1NDgxMX0.Neq01QGRfN1Ls80l88tqM1hS0SWEgq7bPCunALKtpU0';
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    
+    let allProducts = [];
+    let cart = [];
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    
+    // ================= UTILIDADES =================
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+    
+    function showToast(msg, isError = false) {
+        // Pequeño toast improvisado
+        let toast = document.createElement('div');
+        toast.innerText = msg;
+        toast.style.position = 'fixed';
+        toast.style.bottom = '20px';
+        toast.style.left = '50%';
+        toast.style.transform = 'translateX(-50%)';
+        toast.style.backgroundColor = isError ? '#dc2626' : '#10b981';
+        toast.style.color = 'white';
+        toast.style.padding = '12px 20px';
+        toast.style.borderRadius = '40px';
+        toast.style.fontSize = '0.9rem';
+        toast.style.zIndex = '9999';
+        toast.style.boxShadow = '0 4px 12px rgba(0,0,0,0.2)';
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2500);
+    }
+    
+    // ================= PRODUCTOS E INVENTARIO =================
+    async function loadProducts() {
+        const { data, error } = await supabase.from('products').select('*').order('name');
+        if (error) {
+            console.error(error);
+            document.getElementById('productResults').innerHTML = '<div class="alert">❌ Error al cargar productos. Verifica internet.</div>';
+            return;
+        }
+        allProducts = data || [];
+        searchProducts();
+        await loadInventory();
+    }
+    
+    function searchProducts() {
+        const term = document.getElementById('searchInput').value.toLowerCase();
+        const filtered = allProducts.filter(p => 
+            p.name.toLowerCase().includes(term) || (p.barcode && p.barcode.includes(term))
+        );
+        const container = document.getElementById('productResults');
+        if (!filtered.length) {
+            container.innerHTML = '<div class="alert">📭 No hay coincidencias. Escanea o agrega productos.</div>';
+            return;
+        }
+        container.innerHTML = filtered.map(p => `
+            <div class="product-item">
+                <div>
+                    <h3>${escapeHtml(p.name)}</h3>
+                    <p>${p.barcode || 'Sin código'} | Stock: ${p.stock}</p>
+                </div>
+                <div style="text-align:right">
+                    <div class="product-price">${p.price} CUP</div>
+                    <button class="addToCartBtn" data-id="${p.id}" data-name="${escapeHtml(p.name)}" data-price="${p.price}" data-stock="${p.stock}" style="margin-top:6px; background:#10b981; border:none; color:white; padding:6px 14px; border-radius:40px; font-weight:600;">➕ Añadir</button>
+                </div>
+            </div>
+        `).join('');
+        // Asignar eventos a botones dinámicos
+        document.querySelectorAll('.addToCartBtn').forEach(btn => {
+            btn.removeEventListener('click', addToCartHandler);
+            btn.addEventListener('click', addToCartHandler);
+        });
+    }
+    
+    function addToCartHandler(e) {
+        const btn = e.currentTarget;
+        const id = btn.dataset.id;
+        const name = btn.dataset.name;
+        const price = parseFloat(btn.dataset.price);
+        const stock = parseInt(btn.dataset.stock);
+        addToCart(id, name, price, stock);
+    }
+    
+    function addToCart(id, name, price, stock) {
+        const existing = cart.find(item => item.id === id);
+        if (existing) {
+            if (existing.qty + 1 > stock) {
+                showToast(`⚠️ Stock insuficiente (máx ${stock})`, true);
+                return;
+            }
+            existing.qty++;
+        } else {
+            if (stock < 1) {
+                showToast(`⚠️ Producto sin stock`, true);
+                return;
+            }
+            cart.push({ id, name, price, qty: 1 });
+        }
+        updateCartUI();
+        showToast(`➕ ${name} añadido`);
+    }
+    
+    function updateCartUI() {
+        const container = document.getElementById('cartItems');
+        if (!cart.length) {
+            container.innerHTML = '<div class="alert">🛒 Carrito vacío</div>';
+            document.getElementById('cartTotal').innerText = '0.00';
+            return;
+        }
+        container.innerHTML = cart.map((item, idx) => `
+            <div class="cart-item">
+                <div>
+                    <h3>${escapeHtml(item.name)}</h3>
+                    <p>${item.price} CUP x ${item.qty}</p>
+                </div>
+                <div class="cart-actions">
+                    <button class="qtyMinus" data-idx="${idx}">-</button>
+                    <span style="min-width:32px;text-align:center">${item.qty}</span>
+                    <button class="qtyPlus" data-idx="${idx}">+</button>
+                    <button class="cartRemove" data-idx="${idx}">🗑️</button>
+                </div>
+            </div>
+        `).join('');
+        
+        const total = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+        document.getElementById('cartTotal').innerText = total.toFixed(2);
+        computeChange();
+        
+        // Eventos del carrito
+        document.querySelectorAll('.qtyMinus').forEach(btn => {
+            btn.onclick = () => adjustQty(parseInt(btn.dataset.idx), -1);
+        });
+        document.querySelectorAll('.qtyPlus').forEach(btn => {
+            btn.onclick = () => adjustQty(parseInt(btn.dataset.idx), 1);
+        });
+        document.querySelectorAll('.cartRemove').forEach(btn => {
+            btn.onclick = () => removeCartItem(parseInt(btn.dataset.idx));
+        });
+    }
+    
+    function adjustQty(idx, delta) {
+        const item = cart[idx];
+        const product = allProducts.find(p => p.id === item.id);
+        const newQty = item.qty + delta;
+        if (newQty <= 0) {
+            removeCartItem(idx);
+        } else if (newQty > product.stock) {
+            showToast(`Stock máximo: ${product.stock}`, true);
+        } else {
+            item.qty = newQty;
+            updateCartUI();
+        }
+    }
+    
+    function removeCartItem(idx) {
+        cart.splice(idx, 1);
+        updateCartUI();
+    }
+    
+    function computeChange() {
+        const total = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+        const paid = parseFloat(document.getElementById('paidAmount').value);
+        const changeDiv = document.getElementById('changeDisplay');
+        if (!isNaN(paid) && paid >= total && total > 0) {
+            changeDiv.innerHTML = `💰 Vuelto: ${(paid - total).toFixed(2)} CUP`;
+        } else {
+            changeDiv.innerHTML = '';
+        }
+    }
+    
+    async function processSale() {
+        if (!cart.length) { showToast('Carrito vacío', true); return; }
+        const total = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+        const paid = parseFloat(document.getElementById('paidAmount').value);
+        if (isNaN(paid) || paid < total) {
+            showToast(`Total: ${total} CUP - Monto insuficiente`, true);
+            return;
+        }
+        const change = paid - total;
+        
+        // Insertar venta
+        const { data: sale, error: saleError } = await supabase
+            .from('sales')
+            .insert({ total, paid, change })
+            .select()
+            .single();
+        if (saleError) { showToast('Error al guardar venta: ' + saleError.message, true); return; }
+        
+        // Insertar items y actualizar stock
+        for (const item of cart) {
+            await supabase.from('sale_items').insert({
+                sale_id: sale.id,
+                product_id: item.id,
+                product_name: item.name,
+                price: item.price,
+                qty: item.qty
+            });
+            const product = allProducts.find(p => p.id === item.id);
+            const newStock = product.stock - item.qty;
+            await supabase.from('products').update({ stock: newStock }).eq('id', item.id);
+        }
+        
+        showToast(`✅ Venta realizada: ${total} CUP | Vuelto: ${change.toFixed(2)}`);
+        cart = [];
+        document.getElementById('paidAmount').value = '';
+        updateCartUI();
+        await loadProducts();   // refresca stocks y listas
+        await loadTodayStats();
+    }
+    
+    async function loadInventory() {
+        const search = document.getElementById('inventorySearch').value.toLowerCase();
+        const { data, error } = await supabase.from('products').select('*').order('name');
+        if (error) { document.getElementById('inventoryList').innerHTML = '<div class="alert">Error al cargar</div>'; return; }
+        const filtered = data.filter(p => p.name.toLowerCase().includes(search));
+        const container = document.getElementById('inventoryList');
+        if (!filtered.length) { container.innerHTML = '<div class="alert">No hay productos</div>'; return; }
+        container.innerHTML = filtered.map(p => `
+            <div class="inventory-item">
+                <div>
+                    <h3>${escapeHtml(p.name)}</h3>
+                    <p>Código: ${p.barcode || 'N/A'} | Stock: <span class="${p.stock < 5 ? 'stock-bajo' : ''}">${p.stock}</span> | ${p.price} CUP</p>
+                    <p>Categoría: ${p.category || 'Sin categoría'}</p>
+                </div>
+                <div>
+                    <button class="editStockBtn" data-id="${p.id}" data-stock="${p.stock}" style="background:#3b82f6; border:none; color:white; padding:6px 12px; border-radius:40px; margin-right:8px;">✏️ Stock</button>
+                    <button class="deleteProductBtn" data-id="${p.id}" style="background:#ef4444; border:none; color:white; padding:6px 12px; border-radius:40px;">🗑️</button>
+                </div>
+            </div>
+        `).join('');
+        
+        document.querySelectorAll('.editStockBtn').forEach(btn => {
+            btn.onclick = () => editStock(btn.dataset.id, parseInt(btn.dataset.stock));
+        });
+        document.querySelectorAll('.deleteProductBtn').forEach(btn => {
+            btn.onclick = () => deleteProduct(btn.dataset.id);
+        });
+    }
+    
+    async function addProduct() {
+        const name = document.getElementById('newName').value.trim();
+        const barcode = document.getElementById('newBarcode').value.trim();
+        const price = parseFloat(document.getElementById('newPrice').value);
+        const stock = parseInt(document.getElementById('newStock').value);
+        const category = document.getElementById('newCategory').value.trim();
+        if (!name || isNaN(price) || isNaN(stock)) {
+            showToast('Nombre, precio y stock son obligatorios', true);
+            return;
+        }
+        const { error } = await supabase.from('products').insert({ name, barcode: barcode || null, price, stock, category: category || null });
+        if (error) { showToast('Error: ' + error.message, true); return; }
+        showToast('Producto agregado correctamente');
+        document.getElementById('newName').value = '';
+        document.getElementById('newBarcode').value = '';
+        document.getElementById('newPrice').value = '';
+        document.getElementById('newStock').value = '';
+        document.getElementById('newCategory').value = '';
+        await loadProducts();
+    }
+    
+    async function editStock(id, currentStock) {
+        const newStock = prompt('Nuevo stock:', currentStock);
+        if (newStock === null) return;
+        const stockInt = parseInt(newStock);
+        if (isNaN(stockInt)) { showToast('Valor inválido', true); return; }
+        const { error } = await supabase.from('products').update({ stock: stockInt }).eq('id', id);
+        if (error) showToast('Error actualizando stock', true);
+        else { showToast('Stock actualizado'); await loadProducts(); }
+    }
+    
+    async function deleteProduct(id) {
+        if (!confirm('¿Eliminar producto permanentemente?')) return;
+        const { error } = await supabase.from('products').delete().eq('id', id);
+        if (error) showToast('Error al eliminar', true);
+        else { showToast('Producto eliminado'); await loadProducts(); }
+    }
+    
+    async function loadSales() {
+        const { data: sales, error } = await supabase.from('sales').select('*').order('created_at', { ascending: false }).limit(100);
+        const container = document.getElementById('salesList');
+        if (error || !sales || !sales.length) {
+            container.innerHTML = '<div class="alert">No hay ventas registradas</div>';
+            return;
+        }
+        container.innerHTML = '';
+        for (const sale of sales) {
+            const { data: items } = await supabase.from('sale_items').select('*').eq('sale_id', sale.id);
+            const date = new Date(sale.created_at).toLocaleString();
+            const itemsHtml = items?.map(i => `${i.product_name} x${i.qty}`).join(', ') || '';
+            container.innerHTML += `
+                <div class="sale-item">
+                    <div style="width:100%">
+                        <div style="display:flex; justify-content:space-between; flex-wrap:wrap;">
+                            <strong>${date}</strong>
+                            <span style="background:#10b98110; padding:4px 12px; border-radius:40px;">${sale.total} CUP</span>
+                        </div>
+                        <div style="font-size:0.8rem; color:#4b5563; margin-top:6px;">Pagó: ${sale.paid} CUP | Vuelto: ${sale.change} CUP</div>
+                        <div style="font-size:0.75rem; margin-top:6px;">📦 ${itemsHtml}</div>
+                    </div>
+                </div>
+            `;
+        }
+    }
+    
+    async function loadTodayStats() {
+        const today = new Date().toISOString().slice(0,10);
+        const { data: todaySales } = await supabase.from('sales').select('total').gte('created_at', today);
+        const todayTotal = todaySales?.reduce((a,b) => a + b.total, 0) || 0;
+        document.getElementById('todayTotal').innerText = todayTotal.toFixed(2);
+        
+        const monthStart = new Date().getFullYear() + '-' + String(new Date().getMonth()+1).padStart(2,'0') + '-01';
+        const { data: monthSales } = await supabase.from('sales').select('total').gte('created_at', monthStart);
+        const monthTotal = monthSales?.reduce((a,b) => a + b.total, 0) || 0;
+        document.getElementById('monthTotal').innerText = monthTotal.toFixed(2);
+    }
+    
+    // ================= ESCÁNER =================
+    async function iosScan() {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/*';
+        input.capture = 'environment';
+        input.onchange = async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            try {
+                const bitmap = await createImageBitmap(file);
+                const detector = new BarcodeDetector();
+                const codes = await detector.detect(bitmap);
+                if (codes.length > 0) {
+                    const code = codes[0].rawValue;
+                    document.getElementById('searchInput').value = code;
+                    searchProducts();
+                    const exists = allProducts.find(p => p.barcode === code);
+                    if (!exists && confirm(`Código ${code} no registrado. ¿Crear producto?`)) {
+                        showTab('inventory');
+                        document.getElementById('newBarcode').value = code;
+                        document.getElementById('newName').focus();
+                    }
+                } else alert('No se detectó código');
+            } catch (err) { alert('Error al leer: ' + err.message); }
+        };
+        input.click();
+    }
+    
+    let scannerActive = false;
+    function androidScan() {
+        if (scannerActive) return;
+        scannerActive = true;
+        const modal = document.createElement('div');
+        modal.id = 'quaggaModal';
+        modal.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:black;z-index:20000;';
+        modal.innerHTML = `<div id="quaggaView" style="width:100%;height:100%;"></div><button id="closeScanBtn" style="position:absolute;bottom:30px;left:50%;transform:translateX(-50%);background:#ef4444;color:white;border:none;padding:12px 24px;border-radius:40px;font-weight:bold;">Cerrar</button>`;
+        document.body.appendChild(modal);
+        
+        Quagga.init({
+            inputStream: { name: "Live", type: "LiveStream", target: document.getElementById('quaggaView'), constraints: { facingMode: "environment" } },
+            decoder: { readers: ["ean_reader","ean_8_reader","upc_reader","code_128_reader","code_39_reader"] }
+        }, (err) => {
+            if (err) { alert("Error cámara: " + err); closeAndroidScanner(); return; }
+            Quagga.start();
+        });
+        Quagga.onDetected((result) => {
+            const code = result.codeResult.code;
+            Quagga.stop();
+            closeAndroidScanner();
+            document.getElementById('searchInput').value = code;
+            searchProducts();
+            const exists = allProducts.find(p => p.barcode === code);
+            if (!exists && confirm(`Código ${code} no registrado. ¿Crear producto?`)) {
+                showTab('inventory');
+                document.getElementById('newBarcode').value = code;
+                document.getElementById('newName').focus();
+            }
+        });
+        document.getElementById('closeScanBtn').onclick = closeAndroidScanner;
+    }
+    
+    function closeAndroidScanner() {
+        if (Quagga) Quagga.stop();
+        const modal = document.getElementById('quaggaModal');
+        if (modal) modal.remove();
+        scannerActive = false;
+    }
+    
+    function openScanner() {
+        if (isIOS) {
+            if ('BarcodeDetector' in window) iosScan();
+            else alert("Usa la entrada manual o actualiza iOS");
+        } else {
+            androidScan();
+        }
+    }
+    
+    // ================= PESTAÑAS =================
+    function showTab(tabName) {
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.getElementById(tabName).classList.add('active');
+        const activeTab = document.querySelector(`.tab[data-tab="${tabName}"]`);
+        if (activeTab) activeTab.classList.add('active');
+        if (tabName === 'inventory') loadInventory();
+        if (tabName === 'sales') loadSales();
+    }
+    
+    // Eventos principales
+    document.getElementById('scanBtn').onclick = openScanner;
+    document.getElementById('checkoutBtn').onclick = processSale;
+    document.getElementById('addProductBtn').onclick = addProduct;
+    document.getElementById('paidAmount').addEventListener('input', computeChange);
+    document.getElementById('inventorySearch').addEventListener('input', () => loadInventory());
+    document.getElementById('searchInput').addEventListener('input', searchProducts);
+    
+    document.querySelectorAll('.tab').forEach(tab => {
+        tab.addEventListener('click', (e) => showTab(tab.dataset.tab));
+    });
+    
+    // Inicializar
+    loadProducts();
+    loadTodayStats();
+</script>
+</body>
+</html>
